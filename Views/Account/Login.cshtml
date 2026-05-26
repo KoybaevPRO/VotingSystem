@@ -1,0 +1,66 @@
+@model VotingSystem.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Вход в систему";
+}
+
+<div style="background:linear-gradient(135deg,#1a3a5c,#2d6a9f);color:white;padding:40px 0;margin-bottom:40px;">
+    <div class="container text-center">
+        <h1><i class="bi bi-box-arrow-in-right me-3"></i>Вход в систему</h1>
+        <p class="opacity-75 mb-0">Войдите для участия в голосовании</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-5 col-md-7">
+            <div class="card p-5">
+                <form asp-action="Login" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+
+                    @if (!ViewData.ModelState.IsValid && ViewData.ModelState.ErrorCount > 0)
+                    {
+                        <div class="alert alert-danger">
+                            <div asp-validation-summary="All"></div>
+                        </div>
+                    }
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label fw-semibold"></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                            <input asp-for="Email" class="form-control" placeholder="example@mail.ru" />
+                        </div>
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label fw-semibold"></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                            <input asp-for="Password" class="form-control" placeholder="Ваш пароль" />
+                        </div>
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="form-check">
+                            <input asp-for="RememberMe" class="form-check-input" />
+                            <label asp-for="RememberMe" class="form-check-label">@Html.DisplayNameFor(m => m.RememberMe)</label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Войти
+                    </button>
+                </form>
+
+                <hr class="my-4" />
+                <p class="text-center text-muted mb-0">
+                    Нет аккаунта?
+                    <a asp-controller="Account" asp-action="Register" class="fw-semibold">Зарегистрироваться</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

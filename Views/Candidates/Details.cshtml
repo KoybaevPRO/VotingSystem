@@ -1,0 +1,121 @@
+@model VotingSystem.Models.Candidate
+@{
+    ViewData["Title"] = Model.FullName;
+    bool hasVoted = ViewBag.HasVoted;
+    bool votedForThis = ViewBag.VotedForThis;
+    int voteCount = ViewBag.VoteCount;
+}
+
+<div style="background:linear-gradient(135deg,#1a3a5c,#2d6a9f);color:white;padding:40px 0;margin-bottom:40px;">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb" style="--bs-breadcrumb-divider-color:rgba(255,255,255,.5);">
+                <li class="breadcrumb-item"><a asp-controller="Candidates" asp-action="Index" style="color:rgba(255,255,255,.7);">Кандидаты</a></li>
+                <li class="breadcrumb-item active text-white" aria-current="page">@Model.FullName</li>
+            </ol>
+        </nav>
+        <h1>@Model.FullName</h1>
+        <p class="opacity-75 mb-0">@Model.Party · @Model.District район</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row g-4">
+        <!-- Основная информация -->
+        <div class="col-lg-8">
+            <div class="card p-4 mb-4">
+                <h5 class="fw-bold mb-3" style="color:var(--primary)">
+                    <i class="bi bi-person-lines-fill me-2" style="color:var(--accent)"></i>Биография
+                </h5>
+                <p style="line-height:1.8;color:#444;">@Model.Biography</p>
+            </div>
+
+            <div class="card p-4">
+                <h5 class="fw-bold mb-3" style="color:var(--primary)">
+                    <i class="bi bi-file-text me-2" style="color:var(--accent)"></i>Предвыборная программа
+                </h5>
+                <p style="line-height:1.8;color:#444;">@Model.Program</p>
+            </div>
+        </div>
+
+        <!-- Боковая панель -->
+        <div class="col-lg-4">
+            <!-- Карточка кандидата -->
+            <div class="card p-4 mb-4 text-center">
+                <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center mb-3"
+                     style="width:90px;height:90px;background:linear-gradient(135deg,#1a3a5c,#2d6a9f);color:white;">
+                    <i class="bi bi-person-fill" style="font-size:2.5rem;"></i>
+                </div>
+                <h5 class="fw-bold mb-1">@Model.FullName</h5>
+                <p class="text-muted mb-2">@Model.Party</p>
+                <span class="badge" style="background:#e8f0fe;color:#1a3a5c;">
+                    <i class="bi bi-geo-alt me-1"></i>@Model.District район
+                </span>
+
+                <hr />
+
+                <div class="text-center">
+                    <div style="font-size:2.2rem;font-weight:700;color:var(--primary);">@voteCount</div>
+                    <div class="text-muted" style="font-size:.9rem;">голос(ов) получено</div>
+                </div>
+            </div>
+
+            <!-- Блок голосования -->
+            <div class="card p-4">
+                @if (!User.Identity?.IsAuthenticated ?? true)
+                {
+                    <h6 class="fw-bold mb-3">Хотите проголосовать?</h6>
+                    <p class="text-muted" style="font-size:.9rem;">Для участия в голосовании необходимо войти в систему.</p>
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-primary w-100 mb-2">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Войти
+                    </a>
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-outline-secondary w-100">
+                        <i class="bi bi-person-plus me-2"></i>Регистрация
+                    </a>
+                }
+                else if (votedForThis)
+                {
+                    <div class="text-center">
+                        <i class="bi bi-patch-check-fill text-success mb-2" style="font-size:2.5rem;"></i>
+                        <h6 class="fw-bold text-success">Вы проголосовали!</h6>
+                        <p class="text-muted" style="font-size:.85rem;">Ваш голос отдан за этого кандидата.</p>
+                        <a asp-controller="Candidates" asp-action="MyVote" class="btn btn-outline-success w-100">
+                            <i class="bi bi-eye me-2"></i>Мой голос
+                        </a>
+                    </div>
+                }
+                else if (hasVoted)
+                {
+                    <div class="text-center">
+                        <i class="bi bi-info-circle text-warning mb-2" style="font-size:2rem;"></i>
+                        <p class="text-muted" style="font-size:.9rem;">Вы уже проголосовали за другого кандидата. Изменить голос невозможно.</p>
+                        <a asp-controller="Candidates" asp-action="MyVote" class="btn btn-outline-primary w-100">
+                            <i class="bi bi-eye me-2"></i>Посмотреть мой голос
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <h6 class="fw-bold mb-3">Проголосовать за кандидата</h6>
+                    <p class="text-muted mb-3" style="font-size:.85rem;">
+                        Голосование осуществляется однократно и является анонимным. Изменить голос после подачи невозможно.
+                    </p>
+                    <form asp-controller="Candidates" asp-action="Vote" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="candidateId" value="@Model.Id" />
+                        <button type="submit" class="btn btn-vote w-100 py-3"
+                                onclick="return confirm('Вы уверены, что хотите проголосовать за @Model.FullName? Это действие нельзя отменить.')">
+                            <i class="bi bi-check2-circle me-2"></i>Отдать голос
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4 mb-5">
+        <a asp-controller="Candidates" asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Назад к списку
+        </a>
+    </div>
+</div>
