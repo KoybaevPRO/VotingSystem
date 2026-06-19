@@ -4,133 +4,134 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VotingSystem.Data;
 using VotingSystem.Models;
+using VotingSystem.Services;
 
-namespace VotingSystem.Controllers
+namespace VotingSystem.Controllers;
+
+[Authorize]
+public class CandidatesController : Controller
 {
-    public class CandidatesController : Controller
+    private readonly ApplicationDbContext _context;
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly JsonDataService _jsonService;
+
+    public CandidatesController(
+        ApplicationDbContext context,
+        UserManager<ApplicationUser> userManager,
+        JsonDataService jsonService)
     {
-        private readonly ApplicationDbContext _context;
-        private readonly UserManager<ApplicationUser> _userManager;
+        _context = context;
+        _userManager = userManager;
+        _jsonService = jsonService;
+    }
 
-        public CandidatesController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
+    [AllowAnonymous]
+    public async Task<IActionResult> Index(string? category)
+    {
+        var candidates = await _context.Candidates.ToListAsync();
+
+        var voteCounts = await _context.Votes
+            .GroupBy(v => v.CandidateId)
+            .ToDictionaryAsync(g => g.Key, g => g.Count());
+
+        var categories = candidates
+            .Select(c => c.Category)
+            .Distinct()
+            .OrderBy(c => c)
+            .ToList();
+
+        if (!string.IsNullOrEmpty(category))
+            candidates = candidates.Where(c => c.Category == category).ToList();
+
+        var viewModel = new CandidatesViewModel
         {
-            _context = context;
-            _userManager = userManager;
+            Candidates = candidates,
+            VoteCounts = voteCounts,
+            SelectedCategory = category,
+            Categories = categories
+        };
+
+        return View(viewModel);
+    }
+
+    [AllowAnonymous]
+    public async Task<IActionResult> Details(int id)
+    {
+        var candidate = await _context.Candidates.FindAsync(id);
+        if (candidate == null)
+            return NotFound();
+
+        var voteCount = await _context.Votes.CountAsync(v => v.CandidateId == id);
+
+        var userVote = false;
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            var userId = _userManager.GetUserId(User);
+            userVote = await _context.Votes.AnyAsync(v => v.CandidateId == id && v.UserId == userId);
         }
 
-        // Список всех кандидатов
-        public async Task<IActionResult> Index()
+        ViewBag.VoteCount = voteCount;
+        ViewBag.UserVote = userVote;
+
+        return View(candidate);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Vote(int candidateId, string? comment)
+    {
+        var userId = _userManager.GetUserId(User);
+        if (userId == null)
+            return Challenge();
+
+        var candidate = await _context.Candidates.FindAsync(candidateId);
+        if (candidate == null)
+            return NotFound();
+
+        var existingVote = await _context.Votes
+            .FirstOrDefaultAsync(v => v.UserId == userId && v.CandidateId == candidateId);
+
+        if (existingVote != null)
         {
-            var candidates = await _context.Candidates
-                .Select(c => new
-                {
-                    c.Id,
-                    c.FullName,
-                    c.Party,
-                    c.District,
-                    c.Biography,
-                    VoteCount = c.Votes.Count
-                })
-                .OrderByDescending(c => c.VoteCount)
-                .ToListAsync();
-
-            // Проверяем, голосовал ли текущий пользователь
-            string? userVotedForId = null;
-            if (User.Identity?.IsAuthenticated == true)
-            {
-                var user = await _userManager.GetUserAsync(User);
-                if (user != null)
-                {
-                    var vote = await _context.Votes
-                        .FirstOrDefaultAsync(v => v.UserId == user.Id);
-                    if (vote != null)
-                        userVotedForId = vote.CandidateId.ToString();
-                }
-            }
-
-            ViewBag.Candidates = candidates;
-            ViewBag.UserVotedForId = userVotedForId;
-            return View();
+            TempData["Error"] = "Вы уже голосовали за этого кандидата";
+            return RedirectToAction(nameof(Details), new { id = candidateId });
         }
 
-        // Подробности о кандидате
-        public async Task<IActionResult> Details(int id)
+        var vote = new Vote
         {
-            var candidate = await _context.Candidates
-                .Include(c => c.Votes)
-                .FirstOrDefaultAsync(c => c.Id == id);
+            CandidateId = candidateId,
+            UserId = userId,
+            VoteDate = DateTime.UtcNow,
+            Comment = comment
+        };
 
-            if (candidate == null) return NotFound();
+        _context.Votes.Add(vote);
+        await _context.SaveChangesAsync();
 
-            bool hasVoted = false;
-            bool votedForThis = false;
+        await ExportToJson();
 
-            if (User.Identity?.IsAuthenticated == true)
-            {
-                var user = await _userManager.GetUserAsync(User);
-                if (user != null)
-                {
-                    hasVoted = await _context.Votes.AnyAsync(v => v.UserId == user.Id);
-                    votedForThis = await _context.Votes
-                        .AnyAsync(v => v.UserId == user.Id && v.CandidateId == id);
-                }
-            }
+        TempData["Success"] = "Ваш голос учтён";
+        return RedirectToAction(nameof(Details), new { id = candidateId });
+    }
 
-            ViewBag.HasVoted = hasVoted;
-            ViewBag.VotedForThis = votedForThis;
-            ViewBag.VoteCount = candidate.Votes.Count;
+    [Authorize]
+    public async Task<IActionResult> MyVotes()
+    {
+        var userId = _userManager.GetUserId(User);
+        var votes = await _context.Votes
+            .Include(v => v.Candidate)
+            .Where(v => v.UserId == userId)
+            .OrderByDescending(v => v.VoteDate)
+            .ToListAsync();
 
-            return View(candidate);
-        }
+        return View(votes);
+    }
 
-        // Проголосовать
-        [Authorize]
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Vote(int candidateId)
-        {
-            var user = await _userManager.GetUserAsync(User);
-            if (user == null) return Unauthorized();
+    private async Task ExportToJson()
+    {
+        var candidates = await _context.Candidates.ToListAsync();
+        var votes = await _context.Votes.ToListAsync();
 
-            // Проверка: уже голосовал?
-            bool alreadyVoted = await _context.Votes.AnyAsync(v => v.UserId == user.Id);
-            if (alreadyVoted)
-            {
-                TempData["Error"] = "Вы уже проголосовали. Повторное голосование невозможно.";
-                return RedirectToAction("Details", new { id = candidateId });
-            }
-
-            var candidate = await _context.Candidates.FindAsync(candidateId);
-            if (candidate == null) return NotFound();
-
-            var vote = new Vote
-            {
-                UserId = user.Id,
-                CandidateId = candidateId,
-                VotedAt = DateTime.UtcNow
-            };
-
-            _context.Votes.Add(vote);
-            await _context.SaveChangesAsync();
-
-            TempData["Success"] = $"Вы успешно проголосовали за {candidate.FullName}!";
-            return RedirectToAction("Details", new { id = candidateId });
-        }
-
-        // Мой голос (личный кабинет)
-        [Authorize]
-        public async Task<IActionResult> MyVote()
-        {
-            var user = await _userManager.GetUserAsync(User);
-            if (user == null) return Unauthorized();
-
-            var vote = await _context.Votes
-                .Include(v => v.Candidate)
-                .FirstOrDefaultAsync(v => v.UserId == user.Id);
-
-            ViewBag.User = user;
-            ViewBag.Vote = vote;
-            return View();
-        }
+        await _jsonService.SaveCandidatesAsync(candidates);
+        await _jsonService.SaveVotesAsync(votes);
     }
 }

@@ -1,20 +1,12 @@
-using System.ComponentModel.DataAnnotations;
+namespace VotingSystem.Models;
 
-namespace VotingSystem.Models
+public class Vote
 {
-    public class Vote
-    {
-        public int Id { get; set; }
+    public int Id { get; set; }
+    public int CandidateId { get; set; }
+    public string UserId { get; set; } = string.Empty;
+    public DateTime VoteDate { get; set; } = DateTime.UtcNow;
+    public string? Comment { get; set; }
 
-        [Required]
-        public string UserId { get; set; } = string.Empty;
-
-        [Required]
-        public int CandidateId { get; set; }
-
-        public DateTime VotedAt { get; set; } = DateTime.UtcNow;
-
-        public Candidate? Candidate { get; set; }
-        public ApplicationUser? User { get; set; }
-    }
+    public Candidate? Candidate { get; set; }
 }

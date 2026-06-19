@@ -1,0 +1,87 @@
+@model DistrictDetailsViewModel
+@{
+    ViewData["Title"] = Model.District.Name;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Районы</a></li>
+        <li class="breadcrumb-item active">@Model.District.Name</li>
+    </ol>
+</nav>
+
+<div class="row mb-4">
+    <div class="col-md-4 text-center">
+        <img src="@Model.District.ImageUrl" alt="@Model.District.Name" class="img-fluid mb-3" style="max-height: 150px;" onerror="this.style.display='none'" />
+    </div>
+    <div class="col-md-8">
+        <h2>@Model.District.Name</h2>
+        <p>@Model.District.Description</p>
+        <div class="row text-muted small">
+            <div class="col-auto"><i class="bi bi-people"></i> Население: @Model.District.Population.ToString("N0") чел.</div>
+            <div class="col-auto"><i class="bi bi-geo-alt"></i> Площадь: @Model.District.Area км²</div>
+        </div>
+    </div>
+</div>
+
+<h3 class="mb-3">Проекты благоустройства</h3>
+<p class="text-muted mb-4">Проголосуйте за проекты, которые хотите видеть в первую очередь</p>
+
+<div class="row">
+    @foreach (var project in Model.District.Projects)
+    {
+        var voteCount = Model.ProjectVoteCounts.GetValueOrDefault(project.Id, 0);
+        var hasVoted = Model.VotedProjectIds.Contains(project.Id);
+
+        <div class="col-md-6 mb-3">
+            <div class="card h-100 @(hasVoted ? "border-success" : "")">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h5 class="card-title">@project.Title</h5>
+                            <span class="badge bg-secondary mb-2">@project.Category</span>
+                        </div>
+                        <span class="badge bg-warning text-dark">@project.BudgetEstimate</span>
+                    </div>
+                    <p class="card-text small">@project.Description</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="bi bi-hand-thumbs-up"></i> Голосов: <strong>@voteCount</strong>
+                        </small>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            if (hasVoted)
+                            {
+                                <span class="badge bg-success"><i class="bi bi-check-circle"></i> Вы проголосовали</span>
+                            }
+                            else
+                            {
+                                <form asp-action="VoteProject" method="post" class="m-0">
+                                    <input type="hidden" name="projectId" value="@project.Id" />
+                                    <button type="submit" class="btn btn-outline-success btn-sm">
+                                        <i class="bi bi-hand-thumbs-up"></i> Голосовать
+                                    </button>
+                                </form>
+                            }
+                        }
+                        else
+                        {
+                            <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-primary btn-sm">
+                                Войдите, чтобы голосовать
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@if (!Model.District.Projects.Any())
+{
+    <div class="alert alert-info">Проекты благоустройства пока не добавлены</div>
+}
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+}

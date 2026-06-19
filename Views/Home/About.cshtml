@@ -1,130 +1,116 @@
+@model List<DeveloperInfo>
 @{
-    ViewData["Title"] = "О системе / Разработчики";
+    ViewData["Title"] = "О проекте";
 }
 
-<div style="background:linear-gradient(135deg,#1a3a5c,#2d6a9f);color:white;padding:50px 0;margin-bottom:40px;">
-    <div class="container text-center">
-        <h1><i class="bi bi-info-circle me-3"></i>О системе голосования</h1>
-        <p class="mt-2 opacity-75">ГолосРСО — цифровая демократия для каждого жителя республики</p>
+<h1 class="mb-4">О проекте</h1>
+
+<div class="row mb-4">
+    <div class="col">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="bi bi-check2-square text-primary"></i> Система голосования г. Владикавказ
+                </h5>
+                <p class="card-text">
+                    Данная система разработана для проведения электронного голосования
+                    на территории города Владикавказ. Мы стремимся сделать процесс голосования
+                    максимально прозрачным, удобным и доступным для каждого жителя.
+                </p>
+                <div class="row mt-3">
+                    <div class="col-md-4 mb-2">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-gear me-2 text-primary"></i>
+                            <span><strong>Технологии:</strong> ASP.NET Core MVC, EF Core, SQLite, Bootstrap, JSON</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-2">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-calendar me-2 text-primary"></i>
+                            <span><strong>Дата:</strong> Май 2026 года</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-2">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-geo-alt me-2 text-primary"></i>
+                            <span><strong>Место:</strong> СОГУ, ул. Ватутина 22</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
-<div class="container">
+<h2 class="mb-3">Команда разработчиков</h2>
 
-    <!-- О системе -->
-    <div class="row mb-5">
-        <div class="col-lg-8 mx-auto">
-            <div class="card p-5">
-                <h3 class="fw-bold mb-4" style="color:var(--primary)">
-                    <i class="bi bi-shield-check me-2" style="color:var(--accent)"></i>О проекте
-                </h3>
-                <p class="lead">
-                    <strong>ГолосРСО</strong> — это электронная система голосования, разработанная специально для жителей
-                    Республики Северная Осетия – Алания и города Владикавказ.
-                </p>
-                <p>
-                    Система позволяет гражданам безопасно и прозрачно участвовать в демократических процессах.
-                    Каждый зарегистрированный избиратель может ознакомиться с программами кандидатов и отдать
-                    свой голос в режиме онлайн.
-                </p>
-
-                <hr class="my-4" />
-
-                <h5 class="fw-bold mb-3">Ключевые возможности:</h5>
-                <div class="row g-3">
-                    @foreach (var feature in new[] {
-                        ("bi-person-check", "Регистрация избирателей с верификацией возраста"),
-                        ("bi-lock", "Защита от повторного голосования"),
-                        ("bi-eye", "Прозрачные результаты в реальном времени"),
-                        ("bi-geo-alt", "Разграничение по районам Владикавказа"),
-                        ("bi-phone", "Адаптивный интерфейс для любых устройств"),
-                        ("bi-database", "Надёжное хранение данных в SQLite")
-                    })
-                    {
-                        <div class="col-md-6">
-                            <div class="d-flex align-items-start">
-                                <i class="bi @feature.Item1 text-success me-3 mt-1" style="font-size:1.2rem;"></i>
-                                <span>@feature.Item2</span>
-                            </div>
-                        </div>
-                    }
-                </div>
-
-                <hr class="my-4" />
-
-                <h5 class="fw-bold mb-3">Технологии:</h5>
-                <div class="d-flex flex-wrap gap-2">
-                    @foreach (var tech in new[] { "ASP.NET Core 8 MVC", "C#", "Entity Framework Core", "SQLite", "Bootstrap 5", "ASP.NET Core Identity" })
-                    {
-                        <span class="badge" style="background:#e8f0fe;color:#1a3a5c;font-size:.85rem;padding:8px 14px;">@tech</span>
-                    }
+<div class="row mb-4">
+    @foreach (var dev in Model)
+    {
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm text-center">
+                <div class="card-body">
+                    <i class="bi bi-person-circle text-secondary" style="font-size: 4rem;"></i>
+                    <h5 class="card-title mt-3">@dev.FullName</h5>
+                    <h6 class="card-subtitle mb-2 text-muted">@dev.Role</h6>
+                    <p class="card-text">@dev.Description</p>
                 </div>
             </div>
         </div>
-    </div>
+    }
+</div>
 
-    <!-- Разработчики -->
-    <div class="row mb-5">
-        <div class="col-12 text-center mb-4">
-            <h3 class="fw-bold" style="color:var(--primary)">
-                <i class="bi bi-people me-2" style="color:var(--accent)"></i>Команда разработчиков
-            </h3>
-            <p class="text-muted">Студенты СКГМИ (ГТУ), г. Владикавказ</p>
+<h2 class="mb-3">О городе</h2>
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="d-flex align-items-center mb-3">
+            <i class="bi bi-heart text-danger me-2" style="font-size: 2rem;"></i>
+            <h4 class="mb-0">Владикавказ — город, в котором хочется жить!</h4>
         </div>
-
-        @{
-            var developers = new[]
-            {
-                new {
-                    Name = "Неграш Никита",
-                    Role = "Backend-разработчик",
-                    Icon = "bi-code-slash",
-                    Color = "#1a3a5c",
-                    Description = "Разработка серверной логики, работа с базой данных, архитектура приложения и система аутентификации."
-                },
-                new {
-                    Name = "Дзагоев Марат",
-                    Role = "Frontend-разработчик",
-                    Icon = "bi-palette",
-                    Color = "#2d6a9f",
-                    Description = "Проектирование пользовательского интерфейса, вёрстка страниц, адаптивный дизайн и UX-оптимизация."
-                },
-                new {
-                    Name = "Тотоев Александр",
-                    Role = "Fullstack-разработчик / Тестирование",
-                    Icon = "bi-bug",
-                    Color = "#c8a96e",
-                    Description = "Интеграция компонентов, тестирование, оптимизация производительности и документирование системы."
-                }
-            };
-        }
-
-        @foreach (var dev in developers)
-        {
-            <div class="col-md-4 mb-4">
-                <div class="card h-100 p-4 text-center">
-                    <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center mb-3"
-                         style="width:80px;height:80px;background:@dev.Color;color:white;">
-                        <i class="bi @dev.Icon" style="font-size:2rem;"></i>
-                    </div>
-                    <h5 class="fw-bold mb-1">@dev.Name</h5>
-                    <p class="text-muted mb-3" style="font-size:.9rem;">@dev.Role</p>
-                    <p style="font-size:.88rem;color:#555;">@dev.Description</p>
-                </div>
-            </div>
-        }
+        <p>
+            <strong>Владикавказ</strong> (осет. Дзæуджыхъæу) — столица Республики Северная Осетия-Алания,
+            один из красивейших городов Северного Кавказа. Основанный в 1784 году, он раскинулся
+            в живописной долине у подножия Кавказских гор, где бурные воды Терека придают особый шарм
+            этому удивительному месту.
+        </p>
+        <p>
+            Сегодня Владикавказ — это современный, динамично развивающийся город, где бережно хранят
+            богатейшее культурное наследие осетинского народа. Здесь переплелись вековые традиции
+            и инновации, величественные горы и уютные парки, древние обычаи и современный ритм жизни.
+        </p>
+        <p>
+            Каждый из нас хочет видеть свой город ещё лучше, чище и комфортнее. Именно поэтому
+            мы создали эту систему — чтобы каждый житель Владикавказа мог внести свой вклад
+            в развитие города, проголосовать за достойных кандидатов и поддержать проекты
+            благоустройства, которые сделают наш общий дом ещё прекраснее.
+        </p>
     </div>
+</div>
 
-    <!-- Контакты -->
-    <div class="row mb-5">
-        <div class="col-lg-8 mx-auto">
-            <div class="card p-4" style="background:#f8f9ff;border-left:4px solid var(--primary);">
-                <h5 class="fw-bold mb-3"><i class="bi bi-envelope me-2"></i>Обратная связь</h5>
-                <p class="mb-1"><i class="bi bi-geo-alt me-2 text-muted"></i><strong>Адрес:</strong> г. Владикавказ, ул. Николаева, 44 (СКГМИ)</p>
-                <p class="mb-1"><i class="bi bi-envelope me-2 text-muted"></i><strong>Email:</strong> golosrso@skgmi.ru</p>
-                <p class="mb-0"><i class="bi bi-calendar me-2 text-muted"></i><strong>Год разработки:</strong> 2024</p>
-            </div>
+<h2 class="mb-3">Голосование за районы</h2>
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="d-flex align-items-center mb-3">
+            <i class="bi bi-buildings text-success me-2" style="font-size: 2rem;"></i>
+            <h4 class="mb-0">Проекты благоустройства районов</h4>
         </div>
+        <p>
+            В системе реализовано голосование за проекты благоустройства по четырём районам Владикавказа:
+            <strong>Затеречный, Иристонский, Промышленный, Северо-Западный</strong>.
+            Каждый район включает по 4 проекта: от ремонта дорог и строительства парков до модернизации освещения и спортивных площадок.
+        </p>
+        <p>
+            Авторизованные пользователи могут проголосовать за понравившиеся проекты в каждом районе.
+            Результаты голосования учитываются при планировании городских программ благоустройства.
+        </p>
+        <a asp-controller="Districts" asp-action="Index" class="btn btn-success">
+            <i class="bi bi-eye"></i> Перейти к районам
+        </a>
     </div>
+</div>
 
+<div class="alert alert-success mt-3">
+    <i class="bi bi-megaphone"></i>
+    <strong>Не оставайтесь в стороне!</strong> Ваш голос важен для будущего нашего города.
+    Примите участие в голосовании прямо сейчас!
 </div>

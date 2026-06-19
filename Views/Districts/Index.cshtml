@@ -1,0 +1,36 @@
+@model List<District>
+@{
+    ViewData["Title"] = "Благоустройство районов";
+}
+
+<div class="text-center mb-5">
+    <h1 class="display-5">Благоустройство районов Владикавказа</h1>
+    <p class="lead text-muted">Выберите район и проголосуйте за проекты по его благоустройству</p>
+</div>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+    @foreach (var district in Model)
+    {
+        <div class="col d-flex">
+            <div class="card h-100 shadow-sm w-100">
+                <div class="card-body text-center d-flex flex-column">
+                    <div class="mb-2">
+                        <img src="@district.ImageUrl" alt="@district.Name" width="80" height="80" onerror="this.style.display='none'" />
+                    </div>
+                    <h5 class="card-title">@district.Name</h5>
+                    <p class="card-text small text-muted flex-grow-1">@district.Description</p>
+                    <div class="d-flex justify-content-around mb-2 small text-muted">
+                        <span><i class="bi bi-people"></i> @district.Population.ToString("N0")</span>
+                        <span><i class="bi bi-geo-alt"></i> @district.Area км²</span>
+                    </div>
+                    <div class="mt-auto">
+                        <p class="mb-2"><span class="badge bg-info">@district.Projects.Count проектов</span></p>
+                        <a asp-action="Details" asp-route-id="@district.Id" class="btn btn-outline-success w-100">
+                            <i class="bi bi-eye"></i> Подробнее и голосование
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

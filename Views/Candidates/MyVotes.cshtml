@@ -1,0 +1,47 @@
+@model List<Vote>
+@{
+    ViewData["Title"] = "Мои голоса — кандидаты";
+}
+
+<h1 class="mb-4">Мои голоса за кандидатов</h1>
+
+@if (Model.Any())
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Кандидат</th>
+                    <th>Категория</th>
+                    <th>Дата голосования</th>
+                    <th>Комментарий</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var vote in Model)
+                {
+                    <tr>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@vote.CandidateId" class="fw-semibold text-decoration-none">
+                                @vote.Candidate?.FullName
+                            </a>
+                        </td>
+                        <td><span class="badge bg-secondary">@vote.Candidate?.Category</span></td>
+                        <td>@vote.VoteDate.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td class="text-muted small">@(string.IsNullOrEmpty(vote.Comment) ? "—" : vote.Comment)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="alert alert-info d-flex align-items-center gap-3">
+        <i class="bi bi-info-circle fs-4"></i>
+        <span>Вы ещё не голосовали за кандидатов.</span>
+        <a asp-controller="Candidates" asp-action="Index" class="btn btn-outline-primary btn-sm ms-auto">
+            <i class="bi bi-people"></i> Список кандидатов
+        </a>
+    </div>
+}

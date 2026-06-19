@@ -1,54 +1,31 @@
+using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using VotingSystem.Data;
+using VotingSystem.Models;
 
-namespace VotingSystem.Controllers
+namespace VotingSystem.Controllers;
+
+public class HomeController : Controller
 {
-    public class HomeController : Controller
+    public IActionResult Index()
     {
-        private readonly ApplicationDbContext _context;
+        return View();
+    }
 
-        public HomeController(ApplicationDbContext context)
+    public IActionResult About()
+    {
+        var developers = new List<DeveloperInfo>
         {
-            _context = context;
-        }
+            new() { FullName = "Неграш Никита", Role = "Fullstack-разработчик", Description = "Разработка архитектуры приложения, серверной логики и пользовательского интерфейса" },
+            new() { FullName = "Дзагоев Марат", Role = "Backend-разработчик", Description = "Разработка серверной логики, API и базы данных" },
+            new() { FullName = "Тотоев Александр", Role = "Frontend-разработчик", Description = "Разработка пользовательского интерфейса и вёрстка страниц" }
+        };
 
-        public async Task<IActionResult> Index()
-        {
-            var totalCandidates = await _context.Candidates.CountAsync();
-            var totalVotes = await _context.Votes.CountAsync();
-            var totalUsers = await _context.Users.CountAsync();
+        return View(developers);
+    }
 
-            ViewBag.TotalCandidates = totalCandidates;
-            ViewBag.TotalVotes = totalVotes;
-            ViewBag.TotalUsers = totalUsers;
-
-            // Топ-3 кандидата по голосам
-            var topCandidates = await _context.Candidates
-                .Select(c => new
-                {
-                    c.FullName,
-                    c.Party,
-                    c.District,
-                    VoteCount = c.Votes.Count
-                })
-                .OrderByDescending(c => c.VoteCount)
-                .Take(3)
-                .ToListAsync();
-
-            ViewBag.TopCandidates = topCandidates;
-
-            return View();
-        }
-
-        public IActionResult About()
-        {
-            return View();
-        }
-
-        public IActionResult Privacy()
-        {
-            return View();
-        }
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public IActionResult Error()
+    {
+        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
     }
 }
